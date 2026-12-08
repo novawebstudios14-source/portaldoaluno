@@ -54,6 +54,7 @@ h2{font-size:clamp(1.25rem,2.3vw,1.65rem)}
 @media(max-width:890px){.layout{grid-template-columns:184px minmax(0,1fr)}.hero:before{background-size:auto,80% auto,auto}}
 @media(max-width:620px){.layout{display:block}aside{padding:12px;border-right:0;border-bottom:1px solid var(--line)}main{padding:24px 14px 36px}.hero{border-radius:22px;min-height:285px;align-items:flex-end}.hero>div{max-width:100%}.hero:before{background:linear-gradient(90deg,#141c2aef,#141c2a60),var(--portal-hero) right center/cover no-repeat,#141c2a}.study-shortcuts a{padding:16px 18px 16px 31px}.study-shortcuts a:before{width:4px;height:23px;top:18px;left:16px}}
 
+.workbook-in-trail{margin-bottom:16px}.workbook-in-trail summary{cursor:pointer;font-size:1.2rem}.workbook-in-trail summary span{display:block;margin:6px 0 0 1.05rem;font-size:.92rem;color:var(--muted)}.workbook-in-trail ol{columns:2;column-gap:32px;padding-left:2rem;margin-bottom:0}.workbook-in-trail li{break-inside:avoid;margin:.55rem 0}.workbook-in-trail a{color:#294a7a;text-underline-offset:3px}@media(max-width:620px){.workbook-in-trail ol{columns:1}}
 </style></head>
 <body><div id="app"><main><p role="status">Carregando o portal…</p></main></div><script>
 const curriculum = [
@@ -1421,14 +1422,18 @@ function modules(mode,requestedLevel,filter=''){
  const overview = `<div class="section-head level-title"><div><h2>${level}</h2><p class="muted">${levelGoals[level]}</p></div><span class="pill">${completed}/${units.length} concluídos</span></div>`;
  if(mode==='trilha'){
    const visible=filter==='revisao'?units.filter(status):units;
-   const controls=`<div class="trail-filters">${btn('Todos os módulos','#trilha/'+level,filter==='revisao')}${btn('Revisar concluídos','#trilha/'+level+'/revisao',filter!=='revisao')}</div>`;
+   const controls=`<div class="trail-filters">${btn('Todos os módulos','#trilha/'+level,filter==='revisao')}${btn('Revisar concluídos','#trilha/'+level+'/revisao',filter!=='revisao')}${level!=='A1'?btn('Workbook A1','#trilha/A1',true):''}</div>`;
    const items=visible.map(mod=>{
      const done=status(mod);
      const featured=mod===next;
      const number=units.indexOf(mod)+1;
      return `<li class="card trail-module ${featured?'trail-next':''}"><span class="trail-number" aria-hidden="true">${done?'✓':String(number).padStart(2,'0')}</span><div class="details"><h3>${mod.title}</h3><p>${mod.goal}</p><span class="pill ${done?'good':'pending'}">${done?'Concluído':featured?'Próximo módulo':'Disponível'}</span></div>${btn(done?'Revisar':'Estudar','#modulo/'+mod.id,!featured)}</li>`;
    }).join('');
-   return tabs+overview+controls+(items?`<ol class="trail-list">${items}</ol>`:'<p class="card">Conclua um módulo deste nível para revisá-lo aqui.</p>');
+   const workbook=level==='A1'&&filter!=='revisao'?`<details class="card workbook-in-trail" id="workbook-a1">
+     <summary><strong>Workbook A1</strong><span>20 tópicos de gramática com exemplos e exercícios</span></summary>
+     <ol>${grammar.map((topic,i)=>`<li><a href="#gramatica/${i+1}">${topic.title}</a></li>`).join('')}</ol>
+   </details>`:'';
+   return tabs+overview+controls+workbook+(items?`<ol class="trail-list">${items}</ol>`:'<p class="card">Conclua um módulo deste nível para revisá-lo aqui.</p>');
  }
  return tabs+overview+`<div class="lesson-grid">${units.map(mod=>`<article class="card"><div class="section-head"><h3>${mod.title}</h3><span class="pill ${status(mod)?'good':'pending'}">${status(mod)?'Concluído':'A estudar'}</span></div><p>${mod.goal}</p><div class="actions">${mode==='materiais'?video(mod):btn(mode==='atividades'?'Treinar':'Abrir módulo','#'+(mode==='atividades'?'treinar':'modulo')+'/'+mod.id)}</div>${mode==='materiais'?materialRows(mod.id):''}</article>`).join('')}</div>`;
 }
@@ -1453,7 +1458,7 @@ function grammarPage(id){
  const options=ordered.map((choice,i)=>`<label><input type="radio" name="answer" value="${(i+shift)%choices.length}" required> ${choice}</label>`).join('');
  const examples=`<table><thead><tr><th>Inglês</th><th>Português</th></tr></thead><tbody>${topic.examples.map(([en,pt])=>`<tr><td lang="en">${en}</td><td>${pt}</td></tr>`).join('')}</tbody></table>`;
  const practice=`<form data-form="grammar" data-unit="${number}"><fieldset><legend>${question}</legend>${options}</fieldset><button class="btn">Conferir resposta</button><p class="status-line" role="status"></p></form>`;
- return intro(topic.title,'Unidade '+number+' · Workbook A1')+`<div class="lesson-text stack">${section('Como usar',`<p>${topic.rule}</p>`)}${section('Exemplos',examples)}${section('Pratique',practice)}<div class="actions">${btn('Todos os tópicos','#gramatica',true)}${number<grammar.length?btn('Próximo tópico','#gramatica/'+(number+1)):''}</div></div>`;
+ return intro(topic.title,'Unidade '+number+' · Workbook A1')+`<div class="lesson-text stack">${section('Como usar',`<p>${topic.rule}</p>`)}${section('Exemplos',examples)}${section('Pratique',practice)}<div class="actions">${btn('Todos os tópicos','#gramatica',true)}${btn('Voltar à trilha A1','#trilha/A1',true)}${number<grammar.length?btn('Próximo tópico','#gramatica/'+(number+1)):''}</div></div>`;
 }
 function relatedGrammar(mod){
  const links=grammar.map((topic,i)=>topic.modules.includes(mod.id)?btn(topic.title,'#gramatica/'+(i+1),true):'').filter(Boolean);
